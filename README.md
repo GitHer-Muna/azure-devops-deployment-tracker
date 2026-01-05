@@ -1,30 +1,32 @@
-# Deployment Tracker - DevOps Dashboard
+# Deployment Tracker
 
-A professional React-based deployment tracking dashboard that monitors and visualizes software deployments across multiple environments (Production, Staging, Development). Built to demonstrate real-world DevOps automation capabilities.
+A React application for monitoring software deployments across different environments. This project demonstrates Azure DevOps CI/CD pipeline implementation.
 
-![Deployment Tracker Dashboard](https://img.shields.io/badge/React-18.2.0-61DAFB?style=for-the-badge&logo=react)
-![Azure DevOps](https://img.shields.io/badge/Azure_DevOps-Pipeline-0078D7?style=for-the-badge&logo=azuredevops)
-![NGINX](https://img.shields.io/badge/NGINX-Web_Server-009639?style=for-the-badge&logo=nginx)
+## About
 
-## 🚀 Features
+This is a frontend-only React application that gets built into static files for deployment. Created for learning and demonstrating Azure DevOps pipeline automation.
 
-- **Real-time Deployment Monitoring**: Track deployments across different environments
-- **Environment Health Dashboard**: Monitor success rates and deployment statistics
-- **Interactive Metrics Panel**: View total deployments, success rate, and current status
-- **Professional UI**: Modern, responsive design with smooth animations
-- **Deployment History**: Detailed cards showing version, commit hash, duration, and status
-- **Filter by Environment**: Quick filtering for Production, Staging, and Development deployments
+## Features
 
-## 🛠️ Tech Stack
+- Track deployments across Production, Staging, Development environments
+- Monitor environment health and success rates
+- View deployment metrics and statistics
+- Filter deployments by environment
+- Real-time status updates
+
+## Application Type
+
+- **Frontend Only**: No backend or server-side code
+- **React App**: Interactive components with state management during development
+- **Static Deployment**: Built into static HTML/CSS/JS files served by NGINX
+
+## Tech Stack
 
 - **Frontend**: React 18.2.0
-- **Styling**: Custom CSS with modern design principles
-- **Build Tool**: Create React App
 - **CI/CD**: Azure DevOps Pipelines
 - **Deployment**: Azure VM with NGINX
-- **Version Control**: Git
 
-## 📋 Prerequisites
+## Prerequisites
 
 Before you begin, ensure you have:
 
@@ -34,7 +36,7 @@ Before you begin, ensure you have:
 - **Git** for version control
 - Basic knowledge of Azure Pipelines and SSH
 
-## 🔧 Local Development Setup
+## Local Development Setup
 
 ### 1. Clone the Repository
 
@@ -65,7 +67,7 @@ npm run build
 
 This creates an optimized production build in the `build/` folder.
 
-## ☁️ Azure VM Setup
+## Azure VM Setup
 
 ### 1. Provision Azure VM
 
@@ -134,7 +136,7 @@ sudo systemctl start nginx
 sudo systemctl enable nginx
 ```
 
-## 🔄 Azure DevOps Pipeline Setup
+## Azure DevOps Pipeline Setup
 
 ### 1. Create Azure DevOps Project
 
@@ -181,7 +183,7 @@ The pipeline (`azure-pipelines.yml`) includes:
   - Restarts NGINX
   - Verifies deployment
 
-## 🎯 Deployment Process
+## Deployment Process
 
 ### Automatic Deployment (via Pipeline)
 
@@ -207,7 +209,7 @@ sudo cp -r /tmp/deployment-tracker/* /usr/share/nginx/html/
 sudo systemctl restart nginx
 ```
 
-## 📊 Project Structure
+## Project Structure
 
 ```
 Azure-DevOps-Pipeline/
@@ -232,7 +234,7 @@ Azure-DevOps-Pipeline/
 └── README.md                   # This file
 ```
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Build Fails
 ```bash
