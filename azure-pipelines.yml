@@ -1,0 +1,149 @@
+# Azure DevOps Pipeline for React Deployment Tracker
+# This pipeline automates the build and deployment of a React application to an Azure VM
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  nodeVersion: '18.x'
+  buildPath: 'build'
+
+stages:
+  - stage: Build
+    displayName: 'Build React Application'
+    jobs:
+      - job: BuildJob
+        displayName: 'Install Dependencies and Build'
+        steps:
+          - task: NodeTool@0
+            displayName: 'Install Node.js'
+            inputs:
+              versionSpec: $(nodeVersion)
+
+          - script: |
+              echo "Installing dependencies..."
+              npm install
+            displayName: 'npm install'
+
+          - script: |
+              echo "Building React application..."
+              npm run build
+            displayName: 'npm run build'
+
+          - task: ArchiveFiles@2
+            displayName: 'Archive build files'
+            inputs:
+              rootFolderOrFile: '$(buildPath)'
+              includeRootFolder: false
+              archiveType: 'zip'
+              archiveFile: '$(Build.ArtifactStagingDirectory)/deployment-tracker-$(Build.BuildId).zip'
+              replaceExistingArchive: true
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Build Artifacts'
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'react-build'
+              publishLocation: 'Container'
+
+  - stage: Deploy
+    displayName: 'Deploy to Azure VM'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - deployment: DeployToVM
+        displayName: 'Deploy to VM using SSH'
+        environment: 'production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@0
+                  displayName: 'Download Build Artifacts'
+                  inputs:
+                    buildType: 'current'
+                    downloadType: 'single'
+                    artifactName: 'react-build'
+                    downloadPath: '$(System.ArtifactsDirectory)'
+
+                - task: SSH@0
+                  displayName: 'Prepare VM and Backup'
+                  inputs:
+                    sshEndpoint: 'AzureVM-SSH'  # Configure this in Azure DevOps Service Connections
+                    runOptions: 'inline'
+                    inline: |
+                      # Create backup of current deployment
+                      sudo mkdir -p /var/backups/deployment-tracker
+                      if [ -d "/usr/share/nginx/html" ]; then
+                        sudo tar -czf /var/backups/deployment-tracker/backup-$(date +%Y%m%d-%H%M%S).tar.gz -C /usr/share/nginx/html .
+                        echo "Backup created successfully"
+                      fi
+                      
+                      # Clean current deployment directory
+                      sudo rm -rf /usr/share/nginx/html/*
+                      echo "Deployment directory cleaned"
+
+                - task: CopyFilesOverSSH@0
+                  displayName: 'Copy Build Files to VM'
+                  inputs:
+                    sshEndpoint: 'AzureVM-SSH'
+                    sourceFolder: '$(System.ArtifactsDirectory)/react-build'
+                    contents: '**'
+                    targetFolder: '/tmp/deployment-tracker'
+                    cleanTargetFolder: true
+
+                - task: SSH@0
+                  displayName: 'Deploy Application'
+                  inputs:
+                    sshEndpoint: 'AzureVM-SSH'
+                    runOptions: 'inline'
+                    inline: |
+                      # Extract and move files
+                      cd /tmp/deployment-tracker
+                      unzip -o *.zip -d /tmp/deployment-tracker/extracted
+                      
+                      # Move to nginx directory
+                      sudo cp -r /tmp/deployment-tracker/extracted/* /usr/share/nginx/html/
+                      
+                      # Set proper permissions
+                      sudo chown -R www-data:www-data /usr/share/nginx/html
+                      sudo chmod -R 755 /usr/share/nginx/html
+                      
+                      # Verify NGINX configuration and restart
+                      sudo nginx -t
+                      sudo systemctl restart nginx
+                      
+                      # Cleanup
+                      rm -rf /tmp/deployment-tracker
+                      
+                      echo "Deployment completed successfully"
+
+                - task: SSH@0
+                  displayName: 'Verify Deployment'
+                  inputs:
+                    sshEndpoint: 'AzureVM-SSH'
+                    runOptions: 'inline'
+                    inline: |
+                      # Check if files were deployed
+                      if [ -f "/usr/share/nginx/html/index.html" ]; then
+                        echo "✓ index.html found"
+                      else
+                        echo "✗ index.html not found"
+                        exit 1
+                      fi
+                      
+                      # Check NGINX status
+                      if sudo systemctl is-active --quiet nginx; then
+                        echo "✓ NGINX is running"
+                      else
+                        echo "✗ NGINX is not running"
+                        exit 1
+                      fi
+                      
+                      echo "Deployment verification completed successfully"
