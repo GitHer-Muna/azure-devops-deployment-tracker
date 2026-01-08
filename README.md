@@ -93,7 +93,7 @@ az vm create \
 az vm open-port --port 80 --resource-group deployment-tracker-rg --name deployment-tracker-vm
 
 # Allow HTTPS traffic (optional)
-az vm open-port --port 443 --resource-group deployment-tracker-rg --name deployment-tracker-vm
+az vm open-port --port 443 --resource-group deployment-tracker-rg --name deployment-tracker-vm --priority 1010
 ```
 
 ### 3. SSH into VM and Install Dependencies
