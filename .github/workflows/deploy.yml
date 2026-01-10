@@ -1,39 +1,61 @@
+# GitHub Actions Deployment Workflow for Deployment Tracker
+# Alternative deployment workflow that builds and deploys the React application
+# to a specific Azure VM using direct SSH script execution.
+# Triggered manually or on main branch pushes.
+
 name: Deploy to Azure VM
 
+# Workflow triggers
 on:
   push:
     branches:
-      - main
-  workflow_dispatch:
+      - main        # Automatic deployment on main branch pushes
+  workflow_dispatch:  # Manual deployment trigger from GitHub UI
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # Use latest Ubuntu runner for consistency
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      # Step 1: Get the source code from repository
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
+      # Step 2: Setup Node.js environment with dependency caching
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'  # Use Node.js 18.x for React 18 compatibility
+          cache: 'npm'        # Cache npm packages for faster builds
 
-    - name: Install dependencies
-      run: npm install
+      # Step 3: Install project dependencies
+      - name: Install dependencies
+        run: npm install
 
-    - name: Build React app
-      run: npm run build
+      # Step 4: Run test suite to ensure code quality
+      - name: Run tests
+        run: npm test -- --coverage --watchAll=false
 
-    - name: Deploy to Azure VM
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: 20.120.98.51
-        username: azureuser
-        key: ${{ secrets.AZURE_VM_SSH_PRIVATE_KEY }}
-        port: 22
-        script: |
-          sudo rm -rf /usr/share/nginx/html/*
-          sudo cp -r ./build/* /usr/share/nginx/html/
-          sudo systemctl restart nginx
+      # Step 5: Build production-ready React application
+      - name: Build React app
+        run: npm run build
+
+      # Step 6: Deploy to Azure VM using SSH script execution
+      # Note: This workflow uses hardcoded server details for simplicity
+      # In production, consider using GitHub secrets for all sensitive values
+      - name: Deploy to Azure VM
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 20.120.98.51                    # Azure VM public IP
+          username: azureuser                   # SSH username
+          key: ${{ secrets.AZURE_VM_SSH_PRIVATE_KEY }}  # Private SSH key
+          port: 22                              # SSH port
+          script: |
+            # Remove existing deployment files
+            sudo rm -rf /usr/share/nginx/html/*
+
+            # Copy new build files to NGINX web root
+            sudo cp -r ./build/* /usr/share/nginx/html/
+
+            # Restart NGINX to serve new deployment
+            sudo systemctl restart nginx

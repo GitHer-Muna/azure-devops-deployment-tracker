@@ -1,37 +1,48 @@
+# GitHub Actions CI/CD Pipeline for Deployment Tracker
+# This workflow automates testing, building, and deploying the React application
+# to an Azure VM when code is pushed to main/develop branches or on pull requests.
+
 name: CI/CD Pipeline
 
+# Triggers for the workflow
 on:
   push:
     branches:
-      - main
-      - develop
+      - main      # Deploy on main branch pushes
+      - develop   # Test on develop branch pushes
   pull_request:
     branches:
-      - main
+      - main      # Test on PRs targeting main
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # Use latest Ubuntu runner
 
     steps:
+      # Step 1: Get the source code from repository
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Step 2: Setup Node.js environment with npm caching for faster builds
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
+          node-version: '18'  # Use Node.js 18.x
+          cache: 'npm'        # Cache npm dependencies
 
+      # Step 3: Install project dependencies
       - name: Install dependencies
         run: npm install
 
+      # Step 4: Run test suite with coverage reporting
       - name: Run tests
         run: npm test -- --coverage --watchAll=false
 
+      # Step 5: Build production-ready React application
       - name: Build application
         run: npm run build
 
+      # Step 6: Deploy to Azure VM (only on main branch pushes)
       - name: Deploy to Azure VM
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: appleboy/scp-action@v0.1.7
@@ -40,10 +51,11 @@ jobs:
           username: ${{ secrets.AZURE_VM_USERNAME }}
           key: ${{ secrets.AZURE_VM_SSH_KEY }}
           port: 22
-          source: "build/*"
-          target: "/tmp/deployment-tracker"
-          strip_components: 1
+          source: "build/*"                    # Upload built files
+          target: "/tmp/deployment-tracker"    # Temporary location on server
+          strip_components: 1                  # Remove 'build' from path
 
+      # Step 7: Restart NGINX to serve new deployment (only on main branch pushes)
       - name: Restart NGINX
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: appleboy/ssh-action@v1.0.3
