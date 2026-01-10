@@ -1,16 +1,25 @@
 import React from 'react';
 import './DeploymentCard.css';
 
+/**
+ * DeploymentCard Component - Individual Deployment Display
+ *
+ * Renders a single deployment entry with status indicators, environment badges,
+ * timestamps, and deployment details. Supports different status types (success,
+ * failed, in-progress) with appropriate visual indicators.
+ */
 function DeploymentCard({ deployment }) {
+  // Get color for status indicator
   const getStatusColor = (status) => {
     switch(status) {
-      case 'success': return '#10b981';
-      case 'failed': return '#ef4444';
-      case 'in-progress': return '#f59e0b';
-      default: return '#6b7280';
+      case 'success': return '#10b981';    // Green
+      case 'failed': return '#ef4444';     // Red
+      case 'in-progress': return '#f59e0b'; // Yellow/Orange
+      default: return '#6b7280';           // Gray
     }
   };
 
+  // Get status icon based on deployment status
   const getStatusIcon = (status) => {
     switch(status) {
       case 'success':
@@ -38,19 +47,21 @@ function DeploymentCard({ deployment }) {
     }
   };
 
+  // Get color for environment badge
   const getEnvironmentColor = (env) => {
     switch(env) {
-      case 'production': return '#dc2626';
-      case 'staging': return '#f59e0b';
-      case 'development': return '#3b82f6';
-      default: return '#6b7280';
+      case 'production': return '#dc2626';  // Red
+      case 'staging': return '#f59e0b';     // Yellow
+      case 'development': return '#3b82f6'; // Blue
+      default: return '#6b7280';           // Gray
     }
   };
 
+  // Format timestamp to show relative time (e.g., "2h ago", "30m ago")
   const formatTimestamp = (date) => {
     const now = new Date();
     const diff = Math.floor((now - date) / 1000);
-    
+
     if (diff < 60) return `${diff}s ago`;
     if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
