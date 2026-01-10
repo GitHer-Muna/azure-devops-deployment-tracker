@@ -4,7 +4,7 @@ A React application for monitoring software deployments across different environ
 
 ## About
 
-This is a frontend-only React application that gets built into static files for deployment. Created for learning and demonstrating Azure DevOps pipeline automation.
+This is a frontend-only React application that gets built into static files for deployment. Created for learning and demonstrating CI/CD pipeline automation.
 
 ## Features
 
@@ -23,7 +23,7 @@ This is a frontend-only React application that gets built into static files for 
 ## Tech Stack
 
 - **Frontend**: React 18.2.0
-- **CI/CD**: Azure DevOps Pipelines
+- **CI/CD**: GitHub Actions (Azure DevOps Pipelines as alternative)
 - **Deployment**: Azure VM with NGINX
 
 ## Prerequisites
@@ -42,7 +42,7 @@ Before you begin, ensure you have:
 
 ```bash
 git clone <your-repository-url>
-cd Azure-DevOps-Pipeline
+cd azure-devops-deployment-tracker
 ```
 
 ### 2. Install Dependencies
@@ -183,6 +183,52 @@ The pipeline (`azure-pipelines.yml`) includes:
   - Restarts NGINX
   - Verifies deployment
 
+## Alternative: GitHub Actions Setup
+
+If you prefer to use GitHub Actions instead of Azure DevOps Pipelines, you can use the provided workflow file (`.github/workflows/ci-cd.yml`).
+
+### Prerequisites for GitHub Actions
+
+- Your repository hosted on GitHub
+- Azure VM set up as described in the Azure VM Setup section
+- SSH key pair for connecting to your VM
+
+### 1. Generate SSH Key Pair (if not already done)
+
+```bash
+# Generate SSH key pair
+ssh-keygen -t rsa -b 4096 -C "your-email@example.com" -f ~/.ssh/azure-vm-key -N ""
+
+# Copy public key to VM
+ssh-copy-id -i ~/.ssh/azure-vm-key.pub azureuser@<your-vm-public-ip>
+
+# Or manually add to VM's ~/.ssh/authorized_keys
+```
+
+### 2. Add Secrets to GitHub Repository
+
+1. Go to your GitHub repository
+2. Navigate to **Settings** → **Secrets and variables** → **Actions**
+3. Add the following secrets:
+   - `AZURE_VM_HOST`: Your VM's public IP address
+   - `AZURE_VM_USERNAME`: `azureuser` (or your VM username)
+   - `AZURE_VM_SSH_KEY`: The contents of your private SSH key file (`~/.ssh/azure-vm-key`)
+
+### 3. Push the Workflow File
+
+The `.github/workflows/ci-cd.yml` file is already created. Commit and push it to your repository.
+
+### 4. Workflow Details
+
+The GitHub Actions workflow includes:
+
+- **Build Job**:
+  - Installs Node.js 18.x
+  - Runs `npm install`
+  - Runs `npm run build`
+  - Deploys to Azure VM via SSH (only on push to `main` branch)
+  - Restarts NGINX
+
 ## Deployment Process
 
 ### Automatic Deployment (via Pipeline)
@@ -212,7 +258,10 @@ sudo systemctl restart nginx
 ## Project Structure
 
 ```
-Azure-DevOps-Pipeline/
+azure-devops-deployment-tracker/
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml            # GitHub Actions CI/CD pipeline
 ├── public/
 │   └── index.html              # HTML template
 ├── src/
@@ -228,7 +277,7 @@ Azure-DevOps-Pipeline/
 │   ├── App.css                 # App styles
 │   ├── index.js                # Entry point
 │   └── index.css               # Global styles
-├── azure-pipelines.yml         # CI/CD pipeline configuration
+├── azure-pipelines.yml         # Alternative CI/CD pipeline (Azure DevOps)
 ├── package.json                # Dependencies and scripts
 ├── .gitignore                  # Git ignore rules
 └── README.md                   # This file
