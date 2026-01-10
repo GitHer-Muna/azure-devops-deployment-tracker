@@ -291,8 +291,6 @@ sudo tail -f /var/log/nginx/error.log
 4. Ensure firewall rules allow SSH (port 22)
 5. Verify SSH key permissions
 
-Happy Learning and Deploying
-
 ---
 
  
