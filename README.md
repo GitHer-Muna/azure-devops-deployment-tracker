@@ -291,42 +291,7 @@ sudo tail -f /var/log/nginx/error.log
 4. Ensure firewall rules allow SSH (port 22)
 5. Verify SSH key permissions
 
+Happy Learning and Deploying
+
 ---
 
-## Project Structure
-
-```
-azure-devops-deployment-tracker/
-├── .github/
-│   ├── README.md                    # GitHub Actions documentation
-│   └── workflows/
-│       ├── ci-cd.yml               # Primary CI/CD pipeline
-│       └── deploy.yml              # Alternative deployment workflow
-├── public/
-│   └── index.html                  # HTML template
-├── src/
-│   ├── components/
-│   │   ├── Dashboard.js            # Main dashboard component
-│   │   ├── Dashboard.css           # Dashboard styles
-│   │   ├── DeploymentCard.js       # Individual deployment display
-│   │   ├── DeploymentCard.css      # Deployment card styles
-│   │   ├── EnvironmentStatus.js    # Environment health indicators
-│   │   ├── EnvironmentStatus.css   # Environment status styles
-│   │   ├── Header.js               # Application header with clock
-│   │   ├── Header.css              # Header styles
-│   │   ├── Footer.js               # Application footer
-│   │   ├── Footer.css              # Footer styles
-│   │   ├── MetricsPanel.js         # Metrics and statistics
-│   │   └── MetricsPanel.css        # Metrics panel styles
-│   ├── App.js                      # Root React component
-│   ├── App.css                     # Application styles
-│   ├── index.js                    # React application entry point
-│   └── index.css                   # Global styles
-├── azure-pipelines.yml             # Alternative CI/CD pipeline (Azure DevOps)
-├── azure-pipelines-README.md       # Azure DevOps pipeline documentation
-├── package.json                    # Dependencies and scripts
-├── package-lock.json               # Dependency lock file
-├── .gitignore                      # Git ignore rules
-└── README.md                       # This file
-```
-Happy Learning and Deploying

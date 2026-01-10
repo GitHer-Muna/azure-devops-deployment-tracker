@@ -46,7 +46,7 @@ jobs:
       - name: Deploy to Azure VM
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: 20.120.98.51                    # Azure VM public IP
+          host: ${{ secrets.AZURE_VM_HOST }}              # Azure VM public IP
           username: azureuser                   # SSH username
           key: ${{ secrets.AZURE_VM_SSH_PRIVATE_KEY }}  # Private SSH key
           port: 22                              # SSH port
