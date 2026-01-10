@@ -1,3 +1,7 @@
+# .gitignore for Deployment Tracker
+# This file specifies which files and directories should be excluded from version control.
+# These are typically generated files, dependencies, or sensitive configuration.
+
 # dependencies
 /node_modules
 /.pnp
