@@ -45,7 +45,7 @@ jobs:
         with:
           host: ${{ secrets.AZURE_VM_HOST }}              # Azure VM public IP
           username: azureuser                   # SSH username
-          key: ${{ secrets.AZURE_VM_SSH_PRIVATE_KEY }}  # Private SSH key
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}  # Private SSH key
           port: 22                              # SSH port
           script: |
             # Remove existing deployment files
